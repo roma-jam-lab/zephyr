@@ -51,7 +51,7 @@ static void test_uhc_hub_control_in(struct usb_device *udev,
 	ret = uhc_ep_enqueue(uhc_dev, xfer);
 	zassert_equal(ret, 0, "HUB control IN enqueue failed: %d", ret);
 
-	test_uhc_wait_ep_request();
+	test_uhc_wait_ep_request(xfer);
 
 	zassert_equal(xfer->err, 0,
 		      "HUB control IN transfer failed: %d",
@@ -87,7 +87,7 @@ static void test_uhc_hub_control_no_data(struct usb_device *udev,
 	ret = uhc_ep_enqueue(uhc_dev, xfer);
 	zassert_equal(ret, 0, "HUB control request enqueue failed: %d", ret);
 
-	test_uhc_wait_ep_request();
+	test_uhc_wait_ep_request(xfer);
 
 	zassert_equal(xfer->err, 0,
 		      "HUB control request failed: %d",
@@ -472,7 +472,7 @@ void test_uhc_hub_interrupt_in(struct usb_device *udev,
 		      "HUB interrupt IN enqueue failed: %d",
 		      ret);
 
-	test_uhc_wait_ep_request();
+	test_uhc_wait_ep_request(xfer);
 
 	zassert_equal(xfer->err, 0,
 		      "HUB interrupt IN failed: %d",

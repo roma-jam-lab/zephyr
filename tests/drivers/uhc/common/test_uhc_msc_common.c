@@ -154,7 +154,7 @@ static size_t test_uhc_msc_bulk_in(struct usb_device *udev,
 	ret = uhc_ep_enqueue(uhc_dev, xfer);
 	zassert_equal(ret, 0, "bulk IN enqueue failed: %d", ret);
 
-	test_uhc_wait_ep_request();
+	test_uhc_wait_ep_request(xfer);
 
 	zassert_equal(xfer->err, 0, "bulk IN transfer failed: %d", xfer->err);
 	zassert_true(xfer->buf->len <= len,
@@ -193,7 +193,7 @@ static void test_uhc_msc_bulk_out(struct usb_device *udev,
 	ret = uhc_ep_enqueue(uhc_dev, xfer);
 	zassert_equal(ret, 0, "bulk OUT enqueue failed: %d", ret);
 
-	test_uhc_wait_ep_request();
+	test_uhc_wait_ep_request(xfer);
 
 	zassert_equal(xfer->err, 0, "bulk OUT transfer failed: %d", xfer->err);
 
@@ -265,7 +265,7 @@ void test_uhc_msc_get_max_lun(struct usb_device *udev,
 	ret = uhc_ep_enqueue(uhc_dev, xfer);
 	zassert_equal(ret, 0, "GET_MAX_LUN enqueue failed: %d", ret);
 
-	test_uhc_wait_ep_request();
+	test_uhc_wait_ep_request(xfer);
 
 	if (xfer->err == -EPIPE) {
 		/*
@@ -316,7 +316,7 @@ void test_uhc_msc_bulk_only_reset(struct usb_device *udev,
 	ret = uhc_ep_enqueue(uhc_dev, xfer);
 	zassert_equal(ret, 0, "BULK_ONLY_RESET enqueue failed: %d", ret);
 
-	test_uhc_wait_ep_request();
+	test_uhc_wait_ep_request(xfer);
 
 	zassert_equal(xfer->err, 0,
 		      "BULK_ONLY_RESET failed: %d", xfer->err);

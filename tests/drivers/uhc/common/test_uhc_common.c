@@ -129,10 +129,49 @@ void test_uhc_wait_connection(enum usb_device_speed *dev_speed)
 	}
 }
 
+#if (0)
 void test_uhc_wait_ep_request(void)
 {
 	test_uhc_wait_event(UHC_EVT_EP_REQUEST);
 }
+#else 
+struct uhc_transfer *test_uhc_wait_ep_request(
+	const struct uhc_transfer *expected)
+{
+	struct uhc_event event;
+	int ret;
+
+	ret = k_msgq_get(&uhc_test_msgq, &event, UHC_TEST_EVENT_TIMEOUT);
+	zassert_equal(ret, 0, "Unable to get message from queue: %d", ret);
+
+	zassert_equal(event.type, UHC_EVT_EP_REQUEST,
+		      "Unexpected event: %d", event.type);
+
+	zassert_not_null(event.xfer, "Missing transfer in completion event");
+
+	if (expected != NULL) {
+		zassert_equal_ptr(event.xfer, expected,
+				  "Unexpected completed transfer");
+	}
+
+	return event.xfer;
+}
+#endif 
+
+
+// int test_uhc_wait_ep_request_result(void)
+// {
+// 	struct uhc_event event;
+// 	int ret;
+
+// 	ret = k_msgq_get(&uhc_test_msgq, &event,
+// 			 UHC_TEST_EVENT_TIMEOUT);
+// 	if (ret != 0) {
+// 		return ret;
+// 	}
+
+// 	return event.type == UHC_EVT_EP_REQUEST ? 0 : -EIO;
+// }
 
 void test_uhc_wait_removed(void)
 {
@@ -258,7 +297,8 @@ void test_uhc_control_request_in_data(struct usb_device *udev,
 	ret = uhc_ep_enqueue(uhc_dev, xfer);
 	zassert_equal(ret, 0, "uhc_ep_enqueue failed: %d", ret);
 
-	test_uhc_wait_event(UHC_EVT_EP_REQUEST);
+	// test_uhc_wait_event(UHC_EVT_EP_REQUEST);
+	test_uhc_wait_ep_request(xfer);
 
 	zassert_equal(xfer->err, 0, "Control transfer failed: %d", xfer->err);
 	zassert_equal(xfer->buf->len, data_len,
@@ -296,7 +336,8 @@ size_t test_uhc_control_request_in_data_short_allowed(struct usb_device *udev,
 	ret = uhc_ep_enqueue(uhc_dev, xfer);
 	zassert_equal(ret, 0, "uhc_ep_enqueue failed: %d", ret);
 
-	test_uhc_wait_event(UHC_EVT_EP_REQUEST);
+	// test_uhc_wait_event(UHC_EVT_EP_REQUEST);
+	test_uhc_wait_ep_request(xfer);
 
 	zassert_equal(xfer->err, 0, "Control transfer failed: %d", xfer->err);
 
@@ -343,7 +384,8 @@ static void test_uhc_control_request_out_data(struct usb_device *udev,
 	ret = uhc_ep_enqueue(uhc_dev, xfer);
 	zassert_equal(ret, 0, "uhc_ep_enqueue failed: %d", ret);
 
-	test_uhc_wait_event(UHC_EVT_EP_REQUEST);
+	// test_uhc_wait_event(UHC_EVT_EP_REQUEST);
+	test_uhc_wait_ep_request(xfer);
 
 	/* Expect STALL as normal behavior */
 	zassert_true(xfer->err == 0 || xfer->err == -EPIPE,
@@ -381,7 +423,8 @@ static void test_uhc_control_request(struct usb_device *udev,
 	ret = uhc_ep_enqueue(uhc_dev, xfer);
 	zassert_equal(ret, 0, "uhc_ep_enqueue failed: %d", ret);
 
-	test_uhc_wait_event(UHC_EVT_EP_REQUEST);
+	// test_uhc_wait_event(UHC_EVT_EP_REQUEST);
+	test_uhc_wait_ep_request(xfer);
 
 	zassert_equal(xfer->err, 0, "Control request failed: %d", xfer->err);
 

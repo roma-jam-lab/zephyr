@@ -52,7 +52,7 @@ static void loopback_set_payload(struct usb_device *udev, const uint8_t *data, s
 
 	ret = uhc_ep_enqueue(dev, xfer);
 	zassert_equal(ret, 0, "CONTROL OUT enqueue failed: %d", ret);
-	test_uhc_wait_ep_request();
+	test_uhc_wait_ep_request(xfer);
 	zassert_equal(xfer->err, 0, "CONTROL OUT failed: %d", xfer->err);
 
 	uhc_xfer_buf_free(dev, xfer->buf);
@@ -82,7 +82,7 @@ static void loopback_get_payload(struct usb_device *udev,
 
 	ret = uhc_ep_enqueue(dev, xfer);
 	zassert_equal(ret, 0, "CONTROL IN enqueue failed: %d", ret);
-	test_uhc_wait_ep_request();
+	test_uhc_wait_ep_request(xfer);
 	zassert_equal(xfer->err, 0, "CONTROL IN failed: %d", xfer->err);
 	zassert_equal(xfer->buf->len, resp_len,
 				  "CONTROL IN length mismatch: got %u, expected %zu",
