@@ -18,7 +18,10 @@ const struct device *test_uhc_init(void);
 const struct device *test_uhc_get_dev(void);
 void test_uhc_enable(void);
 void test_uhc_wait_connection(enum usb_device_speed *speed);
-void test_uhc_wait_ep_request(void);
+// void test_uhc_wait_ep_request(void);
+struct uhc_transfer *test_uhc_wait_ep_request(
+	const struct uhc_transfer *expected);
+// int test_uhc_wait_ep_request_result(void);
 void test_uhc_wait_removed(void);
 void test_uhc_bus_reset(void);
 void test_uhc_bus_suspend(void);
