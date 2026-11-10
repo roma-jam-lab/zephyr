@@ -260,7 +260,7 @@ void test_uhc_hid_interrupt_in_once(struct usb_device *udev,
 	ret = uhc_ep_enqueue(uhc_dev, xfer);
 	zassert_equal(ret, 0, "Interrupt IN enqueue failed: %d", ret);
 
-	test_uhc_wait_ep_request();
+	test_uhc_wait_ep_request(xfer);
 
 	zassert_equal(xfer->err, 0,
 		      "Interrupt IN transfer failed: %d", xfer->err);
@@ -307,7 +307,7 @@ void test_uhc_hid_interrupt_in_poll_ms(struct usb_device *udev,
 		zassert_equal(ret, 0,
 				"Interrupt IN enqueue failed: %d", ret);
 
-		test_uhc_wait_ep_request();
+		test_uhc_wait_ep_request(xfer);
 
 		zassert_equal(xfer->err, 0,
 				"Interrupt IN transfer failed: %d", xfer->err);
@@ -367,7 +367,7 @@ void test_uhc_hid_get_report_desc(struct usb_device *udev,
 	ret = uhc_ep_enqueue(uhc_dev, xfer);
 	zassert_equal(ret, 0, "GET_REPORT_DESCRIPTOR enqueue failed: %d", ret);
 
-	test_uhc_wait_ep_request();
+	test_uhc_wait_ep_request(xfer);
 
 	zassert_equal(xfer->err, 0,
 		      "GET_REPORT_DESCRIPTOR failed: %d", xfer->err);
