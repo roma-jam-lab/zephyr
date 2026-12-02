@@ -271,7 +271,7 @@ ZTEST(uhc_control,  test_stall_then_valid_request)
 	ret = uhc_ep_enqueue(uhc_dev, xfer);
 	zassert_equal(ret, 0, "uhc_ep_enqueue failed: %d", ret);
 
-	test_uhc_wait_ep_request();
+	test_uhc_wait_ep_request(xfer);
 
 	zassert_equal(xfer->err, -EPIPE,
 		      "Expected STALL/-EPIPE, got %d",
@@ -336,7 +336,7 @@ ZTEST(uhc_control, test_disable_during_pending_request)
 	ret = uhc_disable(uhc_dev);
 	zassert_equal(ret, 0, "uhc_disable failed: %d", ret);
 
-	test_uhc_wait_ep_request();
+	test_uhc_wait_ep_request(xfer);
 
 	zassert_equal(xfer->err, -ESHUTDOWN,
 		      "Expected -ESHUTDOWN after disable, got %d",

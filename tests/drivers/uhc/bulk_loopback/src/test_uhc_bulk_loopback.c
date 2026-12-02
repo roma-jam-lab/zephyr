@@ -64,7 +64,7 @@ static void loopback_prepare_bulk_echo(struct usb_device *udev,
 	ret = uhc_ep_enqueue(dev, xfer);
 	zassert_equal(ret, 0, "BULK ECHO enqueue failed: %d", ret);
 
-	test_uhc_wait_ep_request();
+	test_uhc_wait_ep_request(xfer);
 	zassert_equal(xfer->err, 0, "BULK ECHO failed: %d", xfer->err);
 
 	uhc_xfer_buf_free(dev, xfer->buf);
@@ -85,7 +85,7 @@ static void loopback_bulk_out(struct usb_device *udev,
 	net_buf_add_mem(xfer->buf, data, len);
 	ret = uhc_ep_enqueue(dev, xfer);
 	zassert_equal(ret, 0, "BULK OUT enqueue failed: %d", ret);
-	test_uhc_wait_ep_request();
+	test_uhc_wait_ep_request(xfer);
 	zassert_equal(xfer->err, 0, "BULK OUT failed: %d", xfer->err);
 	uhc_xfer_buf_free(dev, xfer->buf);
 	uhc_xfer_free(dev, xfer);
@@ -107,7 +107,7 @@ static void loopback_bulk_in(struct usb_device *udev,
 	ret = uhc_ep_enqueue(dev, xfer);
 	zassert_equal(ret, 0, "BULK IN enqueue failed: %d", ret);
 
-	test_uhc_wait_ep_request();
+	test_uhc_wait_ep_request(xfer);
 	zassert_equal(xfer->err, 0, "BULK IN failed: %d", xfer->err);
 
 	zassert_equal(xfer->buf->len, expected_len,
