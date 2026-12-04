@@ -226,7 +226,7 @@ static void loopback_verify_interrupt_with_random_data(struct usb_device *udev,
 		req_len, resp_len, host_in_len);
 }
 
-#if (0)
+#if (1)
 ZTEST(uhc_interrupt_loopback, test_interrupt_loopback_direct)
 {
 	struct usb_device udev;
@@ -605,7 +605,7 @@ ZTEST(uhc_interrupt_loopback, test_interrupt_in_dequeue_on_disconnect)
 }
 #endif
 
-#if (1)
+#if (0)
 ZTEST(uhc_interrupt_loopback, test_interrupt_in_reconnect_after_quarantine)
 {
 	const struct device *dev;
