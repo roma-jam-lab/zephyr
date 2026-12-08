@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: 2026 Roman Leonov <jam_roma@yahoo.com>
+# SPDX-License-Identifier: Apache-2.0
+
+common:
+  tags: [drivers, usb, uhc, multidut]
+  platform_allow:
+    - nrf54lm20dk/nrf54lm20b/cpuapp
+  harness: pytest
+
+tests:
+  drivers.uhc.direct.loopback_interrupt:
+    extra_configs:
+      - CONFIG_UHC_TEST_HUB=n
+    harness_config:
+      fixture:
+        - uhc_host
+        - usb_direct
+        - usb_pair
+      pytest_root:
+        - ../common/pytest/test_loopback.py
+      required_devices:
+        - platform: esp32s3_devkitc/esp32s3/procpu
+          application: sample.usb.uhc_loopback_device
+          path: ../loopback
+          fixture:
+            - uhc_loopback_device
+            - usb_pair
+
+  drivers.uhc.hub.loopback_interrupt:
+    extra_configs:
+      - CONFIG_UHC_TEST_HUB=y
+    harness_config:
+      fixture:
+        - uhc_host
+        - usb_hub
+        - usb_pair
+      pytest_root:
+        - ../common/pytest/test_loopback.py
+      required_devices:
+        - platform: esp32s3_devkitc/esp32s3/procpu
+          application: sample.usb.uhc_loopback_device
+          path: ../loopback
+          fixture:
+            - uhc_loopback_device
+            - usb_pair

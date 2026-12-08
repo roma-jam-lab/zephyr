@@ -10,6 +10,7 @@ project(test_uhc_control_loopback)
 target_sources(app PRIVATE
     ../common/test_uhc_common.c
     ../common/test_uhc_hub_common.c
+    ../common/test_uhc_loopback_common.c
     src/test_uhc_control_loopback.c
 )
 
