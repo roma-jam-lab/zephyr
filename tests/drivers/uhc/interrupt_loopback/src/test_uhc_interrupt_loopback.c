@@ -14,6 +14,7 @@
 
 #include "test_uhc_common.h"
 #include "test_uhc_hub_common.h"
+#include "test_uhc_loopback_common.h"
 
 LOG_MODULE_REGISTER(uhc_interrupt_loopback, LOG_LEVEL_INF);
 
@@ -226,44 +227,23 @@ static void loopback_verify_interrupt_with_random_data(struct usb_device *udev,
 		req_len, resp_len, host_in_len);
 }
 
-#if (1)
-ZTEST(uhc_interrupt_loopback, test_interrupt_loopback_direct)
+ZTEST(uhc_interrupt_loopback, test_interrupt_echo)
 {
-	struct usb_device udev;
-	enum usb_device_speed speed;
-	struct usb_cfg_descriptor cfg;
+	struct test_uhc_loopback_ctx ctx = {0};
+	struct usb_device *udev = test_uhc_loopback_prepare(&ctx);
 
-	test_uhc_init();
-
-	test_uhc_prepare_addressed_device(&udev, &speed, 1);
-
-	zassert_equal(speed, USB_SPEED_SPEED_FS,
-		      "Expected full-speed loopback device");
-
-	udev.speed = speed;
-	udev.level = 1;
-
-	zassert_equal(sys_le16_to_cpu(udev.dev_desc.idVendor),
-		      LOOPBACK_VID, "Unexpected VID");
-	zassert_equal(sys_le16_to_cpu(udev.dev_desc.idProduct),
-		      LOOPBACK_PID, "Unexpected PID");
-
-	loopback_find_interrupt_endpoints(&udev);
-
-	test_uhc_dev_get_cfg_desc(&udev, &cfg, sizeof(cfg));
-	test_uhc_dev_set_config(&udev, cfg.bConfigurationValue);
+	loopback_find_interrupt_endpoints(udev);
 
 	/* Single-packet INTERRUPT ECHO tests */
-	loopback_verify_interrupt_with_random_data(&udev, 1, 1, 1);
-	loopback_verify_interrupt_with_random_data(&udev, 8, 8, 8);
-	loopback_verify_interrupt_with_random_data(&udev, 16, 16, 16);
-	loopback_verify_interrupt_with_random_data(&udev, 32, 32, 32);
-	loopback_verify_interrupt_with_random_data(&udev, 63, 63, 63);
-	loopback_verify_interrupt_with_random_data(&udev, 64, 64, 64);
+	loopback_verify_interrupt_with_random_data(udev, 1, 1, 1);
+	loopback_verify_interrupt_with_random_data(udev, 8, 8, 8);
+	loopback_verify_interrupt_with_random_data(udev, 16, 16, 16);
+	loopback_verify_interrupt_with_random_data(udev, 32, 32, 32);
+	loopback_verify_interrupt_with_random_data(udev, 63, 63, 63);
+	loopback_verify_interrupt_with_random_data(udev, 64, 64, 64);
 
 	test_uhc_device_cleanup();
 }
-#endif
 
 #if (0)
 ZTEST(uhc_interrupt_loopback, test_interrupt_in_dequeue_direct)
@@ -1093,54 +1073,6 @@ ZTEST(uhc_interrupt_loopback, test_interrupt_in_dequeue_after_port_power_off)
 
 	zassert_false(status.status & TEST_UHC_HUB_PORT_STATUS_POWER,
 		      "Hub port power is still enabled");
-
-	test_uhc_device_cleanup();
-}
-#endif
-
-#if (0)
-ZTEST(uhc_interrupt_loopback, test_interrupt_loopback_via_hub)
-{
-	struct usb_device hub_udev;
-	struct usb_device child_udev;
-	struct test_uhc_hub_info hub;
-	enum usb_device_speed speed;
-	struct usb_cfg_descriptor cfg;
-
-	test_uhc_init();
-
-	test_uhc_prepare_addressed_device(&hub_udev, &speed, TEST_HUB_ADDR);
-	hub_udev.speed = speed;
-	hub_udev.level = 1;
-
-	zassert_equal(speed, USB_SPEED_SPEED_HS, "Expected high-speed hub");
-
-	test_uhc_hub_init(&hub_udev, TEST_HUB_IFACE, &hub);
-	test_uhc_hub_power_ports(&hub_udev, &hub);
-
-	test_uhc_hub_prepare_child(&hub_udev, TEST_HUB_PORT,
-				   TEST_CHILD_ADDR, &child_udev);
-
-	zassert_equal(child_udev.speed, USB_SPEED_SPEED_FS,
-		      "Expected full-speed loopback device");
-
-	zassert_equal(sys_le16_to_cpu(child_udev.dev_desc.idVendor),
-		      LOOPBACK_VID, "Unexpected VID");
-	zassert_equal(sys_le16_to_cpu(child_udev.dev_desc.idProduct),
-		      LOOPBACK_PID, "Unexpected PID");
-
-	loopback_find_interrupt_endpoints(&child_udev);
-
-	test_uhc_dev_get_cfg_desc(&child_udev, &cfg, sizeof(cfg));
-	test_uhc_dev_set_config(&child_udev, cfg.bConfigurationValue);
-
-	/* Single-packet INTERRUPT ECHO tests */
-	loopback_verify_interrupt_with_random_data(&child_udev, 1, 1, 1);
-	loopback_verify_interrupt_with_random_data(&child_udev, 8, 8, 8);
-	loopback_verify_interrupt_with_random_data(&child_udev, 16, 16, 16);
-	loopback_verify_interrupt_with_random_data(&child_udev, 32, 32, 32);
-	loopback_verify_interrupt_with_random_data(&child_udev, 63, 63, 63);
-	loopback_verify_interrupt_with_random_data(&child_udev, 64, 64, 64);
 
 	test_uhc_device_cleanup();
 }
