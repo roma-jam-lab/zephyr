@@ -127,6 +127,7 @@ jobs:
             -T tests/drivers/uhc/ \
             -s drivers.uhc.direct.loopback_control \
             -s drivers.uhc.direct.loopback_interrupt \
+            -s drivers.uhc.direct.loopback_bulk \
             -p nrf54lm20dk/nrf54lm20b/cpuapp \
             -p esp32s3_devkitc/esp32s3/procpu \
             --device-testing \
