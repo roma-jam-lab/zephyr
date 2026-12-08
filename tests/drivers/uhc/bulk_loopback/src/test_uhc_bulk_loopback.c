@@ -13,15 +13,10 @@
 
 #include "test_uhc_common.h"
 #include "test_uhc_hub_common.h"
+#include "test_uhc_loopback_common.h"
 
 LOG_MODULE_REGISTER(uhc_bulk_loopback, LOG_LEVEL_INF);
 
-#define TEST_HUB_ADDR			1
-#define TEST_HUB_IFACE			0
-#define TEST_HUB_PORT			2
-#define TEST_CHILD_ADDR			2
-#define LOOPBACK_VID			0x2FE3
-#define LOOPBACK_PID			0x0100
 #define LOOPBACK_INTERFACE_NUMBER	0
 #define LOOPBACK_BULK_REQ_ECHO		0x03
 #define LOOPBACK_BULK_OUT		0x01
@@ -192,85 +187,44 @@ static void loopback_verify_bulk_with_random_data(struct usb_device *udev,
 		req_len, resp_len, host_in_len);
 }
 
-ZTEST(uhc_bulk_loopback, test_bulk_loopback_via_hub)
+ZTEST(uhc_bulk_loopback, test_bulk_echo)
 {
-	struct usb_device hub_udev;
-	struct usb_device child_udev;
-	struct test_uhc_hub_info hub;
-	enum usb_device_speed speed;
-	struct usb_cfg_descriptor cfg;
+	struct test_uhc_loopback_ctx ctx = {0};
+	struct usb_device *udev = test_uhc_loopback_prepare(&ctx);
 
-	test_uhc_init();
-	test_uhc_prepare_addressed_device(&hub_udev, &speed, TEST_HUB_ADDR);
-	hub_udev.speed = speed;
-	hub_udev.level = 1;
-	zassert_equal(speed, USB_SPEED_SPEED_HS, "Expected high-speed hub");
-	test_uhc_hub_init(&hub_udev, TEST_HUB_IFACE, &hub);
-	test_uhc_hub_power_ports(&hub_udev, &hub);
-	test_uhc_hub_prepare_child(&hub_udev, TEST_HUB_PORT, TEST_CHILD_ADDR,
-				   &child_udev);
-	zassert_equal(child_udev.speed, USB_SPEED_SPEED_FS, "Expected full-speed child");
-	zassert_equal(sys_le16_to_cpu(child_udev.dev_desc.idVendor),
-		      LOOPBACK_VID, "Unexpected VID");
-	zassert_equal(sys_le16_to_cpu(child_udev.dev_desc.idProduct),
-		      LOOPBACK_PID, "Unexpected PID");
+	loopback_find_bulk_endpoints(udev);
 
-	loopback_find_bulk_endpoints(&child_udev);
-	test_uhc_dev_get_cfg_desc(&child_udev, &cfg, sizeof(cfg));
-	test_uhc_dev_set_config(&child_udev, cfg.bConfigurationValue);
-
-	/* Test Bulk */
-	loopback_verify_bulk_with_random_data(&child_udev, 1, 1, 1);
-	loopback_verify_bulk_with_random_data(&child_udev, 8, 8, 8);
-	loopback_verify_bulk_with_random_data(&child_udev, 64, 64, 64);
-	loopback_verify_bulk_with_random_data(&child_udev, 65, 65, 65);
-	loopback_verify_bulk_with_random_data(&child_udev, 127, 127, 127);
-	loopback_verify_bulk_with_random_data(&child_udev, 128, 128, 128);
-	loopback_verify_bulk_with_random_data(&child_udev, 129, 129, 129);
-	loopback_verify_bulk_with_random_data(&child_udev, 191, 191, 191);
-	loopback_verify_bulk_with_random_data(&child_udev, 192, 192, 192);
+	/* Multi-packet BULK loopback, including packet-size boundaries. */
+	loopback_verify_bulk_with_random_data(udev, 1, 1, 1);
+	loopback_verify_bulk_with_random_data(udev, 8, 8, 8);
+	loopback_verify_bulk_with_random_data(udev, 64, 64, 64);
+	loopback_verify_bulk_with_random_data(udev, 65, 65, 65);
+	loopback_verify_bulk_with_random_data(udev, 127, 127, 127);
+	loopback_verify_bulk_with_random_data(udev, 128, 128, 128);
+	loopback_verify_bulk_with_random_data(udev, 129, 129, 129);
+	loopback_verify_bulk_with_random_data(udev, 191, 191, 191);
+	loopback_verify_bulk_with_random_data(udev, 192, 192, 192);
 
 	test_uhc_device_cleanup();
 }
 
-ZTEST(uhc_bulk_loopback, test_bulk_loopback_via_hub_short_packet_terminaion)
+ZTEST(uhc_bulk_loopback, test_bulk_echo_short_packet_termination)
 {
-	struct usb_device hub_udev;
-	struct usb_device child_udev;
-	struct test_uhc_hub_info hub;
-	enum usb_device_speed speed;
-	struct usb_cfg_descriptor cfg;
+	struct test_uhc_loopback_ctx ctx = {0};
+	struct usb_device *udev = test_uhc_loopback_prepare(&ctx);
 
-	test_uhc_init();
-	test_uhc_prepare_addressed_device(&hub_udev, &speed, TEST_HUB_ADDR);
-	hub_udev.speed = speed;
-	hub_udev.level = 1;
-	zassert_equal(speed, USB_SPEED_SPEED_HS, "Expected high-speed hub");
-	test_uhc_hub_init(&hub_udev, TEST_HUB_IFACE, &hub);
-	test_uhc_hub_power_ports(&hub_udev, &hub);
-	test_uhc_hub_prepare_child(&hub_udev, TEST_HUB_PORT, TEST_CHILD_ADDR,
-				   &child_udev);
-	zassert_equal(child_udev.speed, USB_SPEED_SPEED_FS, "Expected full-speed child");
-	zassert_equal(sys_le16_to_cpu(child_udev.dev_desc.idVendor),
-		      LOOPBACK_VID, "Unexpected VID");
-	zassert_equal(sys_le16_to_cpu(child_udev.dev_desc.idProduct),
-		      LOOPBACK_PID, "Unexpected PID");
+	loopback_find_bulk_endpoints(udev);
 
-	loopback_find_bulk_endpoints(&child_udev);
-	test_uhc_dev_get_cfg_desc(&child_udev, &cfg, sizeof(cfg));
-	test_uhc_dev_set_config(&child_udev, cfg.bConfigurationValue);
-
-	/* Test Bulk */
-	loopback_verify_bulk_with_random_data(&child_udev, 64, 1, 64);
-	loopback_verify_bulk_with_random_data(&child_udev, 64, 13, 64);
-	loopback_verify_bulk_with_random_data(&child_udev, 64, 26, 64);
-	loopback_verify_bulk_with_random_data(&child_udev, 128, 64, 64);
-	loopback_verify_bulk_with_random_data(&child_udev, 128, 63, 128);
-	loopback_verify_bulk_with_random_data(&child_udev, 128, 64, 128);
-	loopback_verify_bulk_with_random_data(&child_udev, 128, 65, 192);
-	loopback_verify_bulk_with_random_data(&child_udev, 192, 127, 192);
-	loopback_verify_bulk_with_random_data(&child_udev, 192, 128, 192);
-	loopback_verify_bulk_with_random_data(&child_udev, 192, 129, 192);
+	loopback_verify_bulk_with_random_data(udev, 64, 1, 64);
+	loopback_verify_bulk_with_random_data(udev, 64, 13, 64);
+	loopback_verify_bulk_with_random_data(udev, 64, 26, 64);
+	loopback_verify_bulk_with_random_data(udev, 128, 64, 64);
+	loopback_verify_bulk_with_random_data(udev, 128, 63, 128);
+	loopback_verify_bulk_with_random_data(udev, 128, 64, 128);
+	loopback_verify_bulk_with_random_data(udev, 128, 65, 192);
+	loopback_verify_bulk_with_random_data(udev, 192, 127, 192);
+	loopback_verify_bulk_with_random_data(udev, 192, 128, 192);
+	loopback_verify_bulk_with_random_data(udev, 192, 129, 192);
 
 	test_uhc_device_cleanup();
 }
