@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config UHC_TEST_HUB
+    bool "Use a high-speed hub for UHC loopback tests"
+    default n

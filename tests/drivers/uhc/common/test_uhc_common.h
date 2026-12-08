@@ -6,6 +6,7 @@
 
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
+#include <zephyr/drivers/usb/uhc.h>
 
 #ifndef TEST_UHC_COMMON_H
 #define TEST_UHC_COMMON_H

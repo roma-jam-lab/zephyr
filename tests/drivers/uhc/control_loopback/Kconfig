@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+
+mainmenu "UHC Control Loopback Test"
+
+rsource "../common/Kconfig.loopback"
+
+source "Kconfig.zephyr"

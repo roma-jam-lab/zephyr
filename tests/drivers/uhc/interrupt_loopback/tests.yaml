@@ -28,7 +28,7 @@ tests:
         - usb_direct
         - usb_pair
       pytest_root:
-        - pytest/test_loopback.py
+        - ../common/pytest/test_loopback.py
       required_devices:
         - platform: esp32s3_devkitc/esp32s3/procpu
           application: sample.usb.uhc_loopback_device
