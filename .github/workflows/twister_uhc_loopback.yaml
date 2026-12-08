@@ -120,12 +120,13 @@ jobs:
 
           test -f "$HARDWARE_MAP_PATH"
 
-          OUTDIR="$GITHUB_WORKSPACE/twister-out-multidut"
+          OUTDIR="$GITHUB_WORKSPACE/twister-out"
           rm -rf "$OUTDIR"
 
           west twister \
-            -T tests/drivers/uhc/interrupt_loopback \
-            -s drivers.uhc.interrupt_loopback.direct_multidut \
+            -T tests/drivers/uhc/ \
+            -s drivers.uhc.direct.loopback_control \
+            -s drivers.uhc.direct.loopback_interrupt \
             -p nrf54lm20dk/nrf54lm20b/cpuapp \
             -p esp32s3_devkitc/esp32s3/procpu \
             --device-testing \
