@@ -192,10 +192,10 @@ ZTEST(test_uhc_hid, test_two_ifaces_interrupt_enqueue_dequeue)
 	zassert_equal(ret, 0, "Interrupt IN dequeue failed: %d", ret);
 
 	/* Wait for ECONNRESET two times */
-	test_uhc_wait_ep_request();
+	test_uhc_wait_ep_request(xfer_kb);
 	zassert_equal(xfer_kb->err, -ECONNRESET, "Waited -ECONNRESET, got: %d", xfer_kb->err);
 
-	test_uhc_wait_ep_request();
+	test_uhc_wait_ep_request(xfer_mouse);
 	zassert_equal(xfer_mouse->err, -ECONNRESET, "Waited -ECONNRESET, got: %d", xfer_mouse->err);
 
 	uhc_xfer_free(uhc_dev, xfer_kb);
@@ -244,7 +244,7 @@ ZTEST(test_uhc_hid, test_interrupt_enqueue_dequeue)
 	zassert_equal(ret, 0, "Interrupt IN dequeue failed: %d", ret);
 
 	/* Wait for ECONNRESET */
-	test_uhc_wait_ep_request();
+	test_uhc_wait_ep_request(xfer);
 	zassert_equal(xfer->err, -ECONNRESET, "Waited -ECONNRESET, got: %d", xfer->err);
 
 	/* Enqueue / Dequeue with different intervals */
@@ -259,7 +259,7 @@ ZTEST(test_uhc_hid, test_interrupt_enqueue_dequeue)
 		ret = uhc_ep_dequeue(uhc_dev, xfer);
 		zassert_equal(ret, 0, "Interrupt IN dequeue failed: %d", ret);
 		/* Wait for ECONNRESET */
-		test_uhc_wait_ep_request();
+		test_uhc_wait_ep_request(xfer);
 		zassert_equal(xfer->err, -ECONNRESET, "Waited -ECONNRESET, got: %d", xfer->err);
 	}
 
